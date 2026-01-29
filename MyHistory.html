@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaint History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- KEEPING ALL YOUR ORIGINAL CSS UNTOUCHED --- */
+        :root {
+            --user-primary: #4b6cb7;
+            --user-dark: #2f4a7d;
+            --user-gradient: linear-gradient(135deg, #5a7ecf, #2f4a7d);
+            --white: #ffffff;
+            --off-white: #f8f9fa;
+            --bg-gray: #e9ecef;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --shadow-card: 0 10px 20px rgba(0,0,0,0.05);
+            --radius: 15px;
+            --transition: 0.3s ease;
+            --status-pending-bg: #fff3cd; --status-pending-text: #856404;
+            --status-solved-bg: #d4edda; --status-solved-text: #155724;
+            --status-rejected-bg: #f8d7da; --status-rejected-text: #721c24;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        aside {
+            width: 260px;
+            background: var(--white);
+            height: 100%;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            z-index: 1000;
+            transition: transform 0.4s ease; /* Added for mobile transition */
+        }
+
+        .brand { font-size: 20px; font-weight: 700; color: var(--user-primary); margin-bottom: 40px; display: flex; align-items: center; gap: 10px; }
+        .nav-links { list-style: none; }
+        .nav-item { padding: 15px; margin-bottom: 10px; border-radius: 10px; cursor: pointer; color: var(--text-light); font-weight: 500; transition: var(--transition); display: flex; align-items: center; gap: 12px; }
+        .nav-item:hover, .nav-item.active { background-color: #eff3ff; color: var(--user-primary); }
+
+        .user-profile { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 20px; border-top: 1px solid #eee; }
+        .avatar { width: 40px; height: 40px; background: var(--user-gradient); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        main { flex: 1; padding: 30px; overflow-y: auto; position: relative; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        h2 { font-weight: 600; color: var(--text-dark); }
+
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 15px 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-card);
+            margin-bottom: 25px;
+        }
+
+        .search-container { position: relative; width: 300px; }
+        .search-container input { width: 100%; padding: 10px 15px 10px 40px; border: 1px solid #eee; border-radius: 30px; outline: none; background: var(--off-white); }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 14px; }
+        .filter-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+        .chip { padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; background: var(--off-white); color: var(--text-light); transition: var(--transition); }
+        .chip.active { background: var(--user-primary); color: var(--white); }
+
+        .history-container { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 20px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; } /* Min-width ensures it doesn't squish too much */
+        th { text-align: left; padding: 15px; font-size: 13px; color: var(--text-light); text-transform: uppercase; border-bottom: 2px solid var(--bg-gray); }
+        td { padding: 18px 15px; font-size: 14px; border-bottom: 1px solid var(--bg-gray); vertical-align: middle; }
+
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+        .status-pending { background: var(--status-pending-bg); color: var(--status-pending-text); }
+        .status-resolved { background: var(--status-solved-bg); color: var(--status-solved-text); }
+        .status-rejected { background: var(--status-rejected-bg); color: var(--status-rejected-text); }
+        .btn-view { padding: 8px 16px; border-radius: 6px; border: 1px solid #e0e0e0; background: transparent; color: var(--user-primary); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+        .detail-row { display: none; background-color: #fcfcfc; }
+        .detail-row.visible { display: table-row; }
+        .detail-content { padding: 20px; display: flex; gap: 20px; }
+        .detail-img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; }
+        .detail-info h5 { margin-bottom: 8px; font-size: 15px; color: var(--user-primary); }
+
+        /* ============================
+           ADDITIONAL MOBILE OVERRIDES
+        ============================ */
+        @media (max-width: 768px) {
+            aside {
+                position: fixed;
+                left: 0;
+                transform: translateX(-100%);
+            }
+            aside.open {
+                transform: translateX(0);
+            }
+            main { padding: 15px; }
+            .controls-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            .search-container { width: 100%; }
+            .mobile-top-bar {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                margin-bottom: 15px;
+            }
+            .menu-btn {
+                background: var(--white);
+                border: none;
+                padding: 10px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 20px;
+                display: block;
+            }
+            .overlay {
+                display: none;
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            }
+            .overlay.active { display: block; }
+            
+            /* Specific Detail View adjustment */
+            .detail-content { flex-direction: column; }
+            .detail-img { width: 100%; height: 200px; }
+        }
+
+        @media (min-width: 769px) {
+            .menu-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <aside id="sidebar">
+        <div class="brand">
+            <span>🏛️ CityConnect</span>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item" onclick="window.location.href='User.html'">New Complaint</li>
+            <li class="nav-item active">My History</li>
+            <li class="nav-item" onclick="window.location.href='UserSettings.html'">Settings</li>
+        </ul>
+        <div class="user-profile">
+            <div class="avatar">U</div>
+            <div class="user-info">
+                <div style="font-size: 14px; font-weight: 600;">User Name</div>
+                <div style="font-size: 12px; color: var(--text-light);">Citizen</div>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <div class="mobile-top-bar">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            <h2 style="margin: 0;">My History</h2>
+        </div>
+
+        <header id="desktop-header">
+            <div style="display: none;" class="desktop-only-titles">
+                </div>
+        </header>
+
+        <div class="controls-bar">
+            <div class="filter-chips">
+                <div class="chip active" data-filter="all">All Cases</div>
+                <div class="chip" data-filter="pending">Pending</div>
+                <div class="chip" data-filter="resolved">Resolved</div>
+                <div class="chip" data-filter="rejected">Rejected</div>
+            </div>
+
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search ID or Dept...">
+            </div>
+        </div>
+
+        <div class="history-container">
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Dept</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            
+            <div id="noResults" style="display:none; text-align:center; padding: 40px; color: #999;">
+                <p>No complaints found matching your criteria.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- MOBILE MENU LOGIC ---
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        // --- THEME & DATA LOGIC (UNCHANGED) ---
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+        const complaints = [
+            { id: "CMC-2024", dept: "Sanitation", date: "Jan 24, 2025", status: "pending", location: "Shahu Nagar", img: "https://via.placeholder.com/150", desc: "Garbage truck has not visited for 3 days." },
+            { id: "CMC-2025", dept: "Street Lights", date: "Jan 12, 2025", status: "resolved", location: "Shivaji Nagar", img: "https://via.placeholder.com/150", desc: "Pole #45 fixed." },
+            { id: "CMC-2026", dept: "Water Supply", date: "Jan 05, 2026", status: "rejected", location: "Jadhav Wadi", img: "https://via.placeholder.com/150", desc: "Internal society issue." },
+            { id: "CMC-2027", dept: "Roads", date: "Dec 25, 2025", status: "pending", location: "Moshi", img: "https://via.placeholder.com/150", desc: "Large pothole at junction." }
+        ];
+
+        function renderTable(data) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = "";
+            if(data.length === 0) { document.getElementById('noResults').style.display = 'block'; return; }
+            document.getElementById('noResults').style.display = 'none';
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="font-weight:600;color:#4b6cb7;">#${item.id}</td>
+                    <td>${item.dept}</td>
+                    <td>${item.date}</td>
+                    <td><span class="badge status-${item.status}">${item.status}</span></td>
+                    <td>${item.location}</td>
+                    <td style="text-align:center;"><button class="btn-view" onclick="toggleDetails('${item.id}')">View</button></td>
+                `;
+                const detailRow = document.createElement('tr');
+                detailRow.id = `detail-${item.id}`;
+                detailRow.className = 'detail-row';
+                detailRow.innerHTML = `<td colspan="6"><div class="detail-content"><img src="${item.img}" class="detail-img"><div class="detail-info"><h5>#${item.id}</h5><p>${item.desc}</p></div></div></td>`;
+                tableBody.appendChild(row);
+                tableBody.appendChild(detailRow);
+            });
+        }
+
+        window.toggleDetails = function(id) {
+            const row = document.getElementById(`detail-${id}`);
+            row.classList.toggle('visible');
+        }
+
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                const filter = this.getAttribute('data-filter');
+                renderTable(filter === 'all' ? complaints : complaints.filter(c => c.status === filter));
+            });
+        });
+
+        renderTable(complaints);
+    </script>
+</body>
+</html>

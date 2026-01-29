@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Complaint Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --user-primary: #4b6cb7;
+            --user-dark: #2f4a7d;
+            --user-gradient: linear-gradient(135deg, #5a7ecf, #2f4a7d);
+            --white: #ffffff;
+            --off-white: #f8f9fa;
+            --bg-gray: #e9ecef;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --shadow-card: 0 10px 20px rgba(0,0,0,0.05);
+            --shadow-hover: 0 15px 30px rgba(75, 108, 183, 0.15);
+            --radius: 15px;
+            --transition: 0.3s ease;
+            --bg-card: #ffffff;
+            --bg-input: #f8f9fa;
+            --border-color: #eee;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        [data-theme="dark"] {
+            --white: #1e1e1e; --off-white: #2a2a2a; --bg-gray: #121212;
+            --bg-card: #1e1e1e; --bg-input: #2d2d2d;
+            --text-dark: #e0e0e0; --text-light: #a0a0a0;
+            --border-color: #333;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- MOBILE HEADER & TOGGLE --- */
+        .mobile-header {
+            display: none;
+            width: 100%;
+            background: var(--white);
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            z-index: 1001;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-toggle { font-size: 24px; cursor: pointer; color: var(--user-primary); }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: 260px;
+            background: var(--white);
+            height: 100%;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            font-size: 1.25em; font-weight: 700; color: var(--user-primary);
+            margin-bottom: 40px; display: flex; align-items: center; gap: 10px;
+        }
+
+        .nav-links { list-style: none; }
+        .nav-item {
+            padding: 15px; margin-bottom: 10px; border-radius: 10px;
+            cursor: pointer; color: var(--text-light); font-weight: 500;
+            transition: var(--transition); display: flex; align-items: center; gap: 12px;
+        }
+        .nav-item:hover, .nav-item.active { background-color: var(--bg-input); color: var(--user-primary); }
+
+        .user-profile {
+            margin-top: auto; display: flex; align-items: center; gap: 10px;
+            padding-top: 20px; border-top: 1px solid var(--border-color);
+        }
+
+        .avatar {
+            width: 40px; height: 40px; background: var(--user-gradient);
+            border-radius: 50%; color: white; display: flex;
+            align-items: center; justify-content: center; font-weight: bold;
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        header {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 30px; gap: 20px;
+        }
+
+        .search-bar {
+            background-color: var(--bg-input); padding: 10px 20px;
+            border-radius: 30px; box-shadow: var(--shadow-card);
+            width: 300px; display: flex; align-items: center;
+        }
+        .search-bar input { border: none; outline: none; width: 100%; margin-left: 10px; background: transparent; color: var(--text-dark); }
+
+        /* --- DEPT GRID --- */
+        .dept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px; margin-bottom: 40px;
+        }
+
+        .dept-card {
+            background: var(--white); padding: 20px; border-radius: var(--radius);
+            box-shadow: var(--shadow-card); cursor: pointer; text-align: center;
+            border: 2px solid transparent; transition: var(--transition);
+        }
+        .dept-card:hover { transform: translateY(-5px); }
+        .dept-card.selected { border-color: var(--user-primary); }
+        .icon-box { width: 45px; height: 45px; background: #eff3ff; border-radius: 12px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+        /* --- FORM --- */
+        .form-wrapper {
+            background: var(--white); padding: 30px; border-radius: var(--radius);
+            box-shadow: var(--shadow-card); max-width: 800px;
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--text-light); }
+        .input-field { width: 100%; padding: 12px; background: var(--off-white); border: 1px solid var(--border-color); border-radius: 8px; outline: none; }
+        
+        .upload-zone { border: 2px dashed var(--border-color); padding: 20px; text-align: center; border-radius: var(--radius); cursor: pointer; }
+        .btn-submit { background: var(--user-gradient); color: white; border: none; padding: 15px; border-radius: 30px; width: 100%; font-weight: 600; cursor: pointer; }
+
+        .lang-box { position: absolute; top: 20px; right: 20px; z-index: 99; }
+
+        /* --- OVERLAY --- */
+        .sidebar-overlay {
+            display: none; position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999;
+        }
+
+        /* ================= MOBILE MEDIA QUERIES ================= */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            
+            .mobile-header { display: flex; }
+            
+            aside {
+                position: fixed; left: 0; top: 0; bottom: 0;
+                transform: translateX(-100%); width: 260px;
+            }
+            aside.open { transform: translateX(0); }
+            .sidebar-overlay.active { display: block; }
+
+            main { padding: 80px 15px 20px; }
+
+            header { flex-direction: column; }
+            .search-bar { width: 100%; }
+
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+
+            .dept-grid { grid-template-columns: repeat(2, 1fr); }
+
+            .lang-box { position: relative; top: 0; right: 0; margin-bottom: 20px; text-align: right; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="mobile-header">
+    <div class="brand" style="margin-bottom:0">🏛️ City Connect</div>
+    <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+</div>
+
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<aside id="sidebar">
+    <div class="brand">🏛️ City Connect</div>
+    <ul class="nav-links">
+        <li class="nav-item active translatable">New Complaint</li>
+        <li class="nav-item translatable" onclick="window.location.href='MyHistory.html'">My History</li>
+        <li class="nav-item translatable" onclick="window.location.href='UserSettings.html'">Settings</li>
+        <li class="nav-item translatable" onclick="logout()">Logout</li>
+    </ul>
+
+    <div class="user-profile">
+        <div class="avatar">U</div>
+        <div class="user-info">
+            <div id="usernameDisplay" style="font-size: 0.9em; font-weight: 600;">User Name</div>
+            <div class="translatable" style="font-size: 0.8em; color: var(--text-muted);">Citizen</div>
+        </div>
+    </div>
+</aside>
+
+<main>
+    <div class="lang-box">
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="mr">मराठी</option>
+        </select>
+    </div>
+
+    <header>
+        <div>
+            <h2 class="translatable">Raise a Complaint</h2>
+            <p class="translatable" style="color:var(--text-light);font-size:14px;">Select a department to get started.</p>
+        </div>
+        <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="deptSearchInput" placeholder="Search departments...">
+        </div>
+    </header>
+
+    <p class="section-title translatable">1. Select Department</p>
+
+    <div class="dept-grid" id="deptGrid">
+        <div class="dept-card" onclick="selectDept(this,'Sanitation')">
+            <div class="icon-box">🗑️</div>
+            <div class="dept-name translatable">Sanitation</div>
+        </div>
+        <div class="dept-card" onclick="selectDept(this,'Roads')">
+            <div class="icon-box">🚧</div>
+            <div class="dept-name translatable">Roads</div>
+        </div>
+        <div class="dept-card" onclick="selectDept(this,'Water')">
+            <div class="icon-box">💧</div>
+            <div class="dept-name translatable">Water Supply</div>
+        </div>
+        <div class="dept-card" onclick="selectDept(this,'Electricity')">
+            <div class="icon-box">⚡</div>
+            <div class="dept-name translatable">Street Lights</div>
+        </div>
+    </div>
+
+    <div class="form-wrapper">
+        <p class="section-title translatable" style="margin-bottom:25px;">2. Complaint Details</p>
+        <form id="complaintForm">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label class="translatable">Department</label>
+                    <input type="text" id="deptInput" class="input-field" readonly placeholder="Pick above">
+                </div>
+                <div class="input-group">
+                    <label class="translatable">Location/Area</label>
+                    <input type="text" id="areaInput" class="input-field" placeholder="Enter area">
+                </div>
+                <div class="input-group full-width">
+                    <label class="translatable">Upload Photo</label>
+                    <div class="upload-zone" onclick="document.getElementById('fileUpload').click()">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Click to upload photo</div>
+                        <input type="file" id="fileUpload" hidden>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="translatable">Complainant Name</label>
+                    <input type="text" id="nameInput" class="input-field">
+                </div>
+                <div class="input-group">
+                    <label class="translatable">Mobile Number</label>
+                    <input type="tel" id="mobileInput" class="input-field">
+                </div>
+                <div class="input-group full-width">
+                    <label class="translatable">Description</label>
+                    <textarea id="descInput" class="input-field"></textarea>
+                </div>
+                <div class="input-group full-width">
+                    <button type="submit" class="btn-submit translatable">Register Complaint</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    /* --- MOBILE NAV LOGIC --- */
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.querySelector('.sidebar-overlay').classList.toggle('active');
+    }
+
+    const token = localStorage.getItem("token");
+    if(!token) window.location.href="index.html";
+
+    function selectDept(card, dept) {
+        document.querySelectorAll(".dept-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        document.getElementById("deptInput").value = dept;
+    }
+
+    /* --- FORM SUBMISSION --- */
+    document.getElementById("complaintForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const fd = new FormData();
+        fd.append("department", deptInput.value);
+        fd.append("area", areaInput.value);
+        fd.append("name", nameInput.value);
+        fd.append("mobile", mobileInput.value);
+        fd.append("description", descInput.value);
+        if(fileUpload.files[0]) fd.append("image", fileUpload.files[0]);
+
+        const res = await fetch("https://mycityconnect-dgxu.onrender.com/api/complaint", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token },
+            body: fd
+        });
+
+        if(res.ok) {
+            alert("Complaint Registered!");
+            e.target.reset();
+        }
+    });
+
+    /* --- TRANSLATION LOGIC (Existing) --- */
+    document.addEventListener("DOMContentLoaded", () => {
+        const selector = document.getElementById("languageSelect");
+        async function translatePage(lang) {
+            for (const el of document.querySelectorAll(".translatable")) {
+                const original = el.dataset.original || el.innerText;
+                el.dataset.original = original;
+                if(lang === "en") el.innerText = original;
+                else {
+                    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${lang}&dt=t&q=${encodeURIComponent(original)}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    el.innerText = data[0][0][0];
+                }
+            }
+            localStorage.setItem("lang", lang);
+        }
+        selector.addEventListener("change", e => translatePage(e.target.value));
+        const saved = localStorage.getItem("lang") || "en";
+        if(saved !== "en") translatePage(saved);
+    });
+
+    function logout() {
+        localStorage.removeItem("token");
+        window.location.href="index.html";
+    }
+</script>
+
+</body>
+</html>
